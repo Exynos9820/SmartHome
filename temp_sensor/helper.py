@@ -4,11 +4,11 @@ from dataclasses import dataclass
 @dataclass
 class TempSensorData:
     packet_counter: byte = 0
-    battery_pct: byte = 0
+    battery: byte = 0
     temperature: short = 0
     humidity: short = 0
     voltage_mv: short = 0
-    timestamp: float = time.monotonic()
+    timestamp: float = time.time()
     sensor_id: str = "UNKNOWN"
 
 
@@ -17,7 +17,7 @@ def parse_temp_data(data: bytes, mac_adress: str) -> TempSensorData:
     i = 1
     parsed_data: TempSensorData = TempSensorData()
     parsed_data.sensor_id = mac_adress
-    parsed_data.timestamp = time.monotonic()
+    parsed_data.timestamp = time.time()
 
     if len(data) < 2:
         return parsed_data
@@ -35,7 +35,7 @@ def parse_temp_data(data: bytes, mac_adress: str) -> TempSensorData:
         # Battery Percent (ID 0x01) - 1 Byte, unsigned char
         elif obj_id == 0x01:
             if i + 1 <= len(data):
-                parsed_data.battery_pct = data[i]
+                parsed_data.battery = data[i]
                 i += 1
 
         # Temperature (ID 0x02) - 2 Bytes, signed short, scale 0.01

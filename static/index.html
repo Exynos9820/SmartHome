@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+        body {
+            background-color: #e0e0e0;
+            font-family: Arial, sans-serif;
+        }
+
+        .gfg-box {
+            background-color: #4CAF50;
+            color: white;
+            padding: 20px;
+            margin: 15px 0;
+            text-align: center;
+            border-radius: 10px;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            height: 400px;
+            margin: 0;
+        }
+    </style>
+    <title>Retarded home</title>
+</head>
+
+
+
+<body>
+    <h1>Retarded home</h1>
+    <h4 id="curr_temp"> Temperature: UNKNOWN </h2>
+    <h4 id="curr_hum"> Humidity: UNKNOWN </h2>
+    <h4 id="curr_battery"> Battery: UNKNOWN </h2>
+
+    <div class="chart-container">
+        <canvas id="chart"></canvas>
+    </div>
+
+    <br> <b> Host status</b> <br>
+    <i id="curr_cpu"> CPU: UNKNOWN</i> <br>
+    <i id="curr_ram"> Available RAM: UNKNOWN</i> <br>
+    <i id="curr_space"> Disk usage: UNKNOWN</i> <br>
+
+</body>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7"></script>
+<script src="/static/app.js"></script>
+</html>
