@@ -17,6 +17,7 @@ from contextlib import asynccontextmanager, closing
 
 TARGET_MAC = "A4:C1:38:43:0D:F4"
 
+first_data: Optional[TempSensorData] = None
 last_data: Optional[TempSensorData] = None
 
 batch: list[TempSensorData] = []
@@ -40,6 +41,7 @@ async def periodic_flash():
                 last_flush = time.monotonic()
             except Exception:
                 traceback.print_exc()
+
 
 def detection_callback(device, advertising_data):
     if device.address.lower() == TARGET_MAC.lower():
@@ -90,6 +92,31 @@ def history(minutes: int = Query(60, ge=1)):
 @app.get("/api/host_health")
 def host_health():
     return get_stats_host()
+
+@app.get("/api/battery_prediction")
+def battery_prediction():
+    global first_data
+    if not first_data:
+        with closing(sqlite3.connect("smarthome.db")) as c:
+            c.row_factory = sqlite3.Row
+            row = dict(c.execute(
+                "SELECT * FROM tempsensor ORDER BY timestamp LIMIT 1"
+            ).fetchone())
+            first_data = TempSensorData(
+                battery=row["battery"],
+                temperature=row["temperature"],
+                sensor_id=row["sensor_id"],
+                humidity=row["humidity"],
+                timestamp=row["timestamp"],
+            )
+    if not last_data or first_data.battery - last_data.battery <= 0:
+        return {"prediction_days" : "UNKNOWN"}
+
+    battery_diff = first_data.battery - last_data.battery
+    time_diff = last_data.timestamp - first_data.timestamp
+    prediction = (100 / battery_diff) * time_diff / 60 / 60 / 24
+    return {"prediction_days" : prediction}
+
 
 @app.get("/api/last_data")
 def last():

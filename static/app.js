@@ -83,10 +83,13 @@ async function refresh_chart() {
 async function refresh_sensor_data() {
     const r = await fetch("/api/last_data");
     const result = await r.json();
+    const r2 = await fetch("/api/battery_prediction");
+    const result2 = await r2.json();
 
     document.getElementById("curr_temp").textContent = "Temperature: " + result.temperature + "C";
     document.getElementById("curr_hum").textContent = "Humidity: " + result.humidity + "%";
-    document.getElementById("curr_battery").textContent = "Battery: " + result.battery + "%";
+    document.getElementById("curr_battery").textContent = "Battery: " + result.battery + "% Predicted to last: "
+        + result2.prediction_days.toFixed(1) + " days";
 }
 
 
