@@ -20,8 +20,9 @@
         .chart-container {
             position: relative;
             width: 100%;
-            max-width: 700px;
-            height: 400px;
+            height: 50%;
+            min-height: 400px;
+            max-height: 700px;
             margin: 0;
         }
     </style>
@@ -37,7 +38,7 @@
     <h4 id="curr_battery"> Battery: UNKNOWN </h2>
 
     <div class="chart-container">
-        <canvas id="chart"></canvas>
+        <canvas id="chart" height="500" style = "width:100%"></canvas>
     </div>
 
     <br> <b> Host status</b> <br>

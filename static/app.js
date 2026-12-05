@@ -1,4 +1,4 @@
-
+console.log("app.js version 3")
 let temperatureChart;
 
 async function refresh_chart() {
@@ -6,16 +6,19 @@ async function refresh_chart() {
     const result = await r.json();
 
     const xValues = [];
-    const yValues = [];
+    const yValuesHum = [];
+    const yValuesTemp = [];
     for (let i = 0; i < result.length; i++) {
         const entry = result[i];
         xValues.push(new Date(entry.timestamp * 1000).toLocaleString());
-        yValues.push(entry.temperature);
+        yValuesTemp.push(entry.temperature);
+        yValuesHum.push(entry.humidity);
     }
 
     if (temperatureChart) {
         temperatureChart.data.labels = xValues;
-        temperatureChart.data.datasets[0].data = yValues;
+        temperatureChart.data.datasets[0].data = yValuesTemp;
+        temperatureChart.data.datasets[1].data = yValuesHum;
         temperatureChart.update();
         return;
     }
@@ -24,20 +27,53 @@ async function refresh_chart() {
         type: "line",
         data: {
             labels: xValues,
-            datasets: [{
-            backgroundColor:"rgba(0,0,255,1.0)",
-            borderColor: "rgba(0,0,255,0.1)",
-            data: yValues
-            }]
+            datasets: [
+            {
+                backgroundColor:"rgba(255,0,0,1.0)",
+                borderColor: "rgba(71, 71, 178, 0.1)",
+                data: yValuesTemp,
+                yAxisID: "yTemp",
+                pointRadius: 1.5,
+
+            },
+            {
+                backgroundColor:"rgba(0,0,255,1.0)",
+                borderColor: "rgba(71, 71, 178, 0.1)",
+                data: yValuesHum,
+                yAxisID: "yHum",
+                pointRadius: 1.5,
+
+            },
+            ]
         },
         options: {
             plugins: {
             legend: {display:false},
-            title: {
-                display: true,
-                text: "Temperature by time",
-                font: {size:16}
-            }
+                title: {
+                    display: true,
+                    text: "Temperature by time",
+                    font: {size:16}
+                }
+            },
+             scales: {
+                x: {
+                    ticks: {
+                    maxTicksLimit: 10,
+                    autoSkip: true,
+                    maxRotation: 0
+                    }
+                },
+                yHum: {
+                    position: "right",
+                    title: { display: true, text: "Humidity (%)" },
+                    ticks: { color: "rgb(50, 110, 220)" }
+                },
+                yTemp: {
+                    position: "left",
+                    title: { display: true, text: "Temperature (°C)" },
+                    ticks: { color: "rgb(220, 60, 60)" },
+                    grid: { drawOnChartArea: false }
+                }
             }
         }
     });
